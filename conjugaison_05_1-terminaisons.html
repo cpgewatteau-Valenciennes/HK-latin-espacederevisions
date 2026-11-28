@@ -111,7 +111,8 @@ const R=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","X
 const TR={damur:"Nous sommes donnés",capimur:"Nous sommes pris",legebatur:"Il était lu",dabantur:"Ils étaient donnés",scitis:"Vous savez",damus:"Nous donnons",capiunt:"Ils prennent",dantur:"Ils sont donnés",capitur:"Il est pris",legantur:"Ils sont légués",vinciuntur:"Ils sont attachés",legitis:"Vous lisez",leguntur:"Ils sont lus",jubebamus:"Nous ordonnions",legebas:"Tu lisais",capiebatur:"Il était pris",dabaris:"Tu étais donné(e)",jussi:"J’ai ordonné // J’ordonnai",legisti:"Tu as lu // Tu lus",vicerunt:"Ils ont vaincu // Ils vainquirent",vinxistis:"Vous avez attaché // Vous attachâtes",dedimus:"Nous avons donné // Nous donnâmes",cepit:"Il a pris // Il prit"};
 let sel,done;
 const lab=(k,c)=>QS.find(q=>q.k==k).o.find(o=>o[0]==c)[1];
-function build(){sel=IT.map(()=>({}));done=IT.map(()=>0);
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function build(){const tail=IT.splice(-2);shuf(IT);IT.push(...tail);sel=IT.map(()=>({}));done=IT.map(()=>0);
  
  document.getElementById("grid").innerHTML=IT.map((it,i)=>`<div class="card" id="c${i}"><div class="num">${R[i]}</div><div class="word">${it[0]}</div><div class="lemma">${VP[it[1]]}</div>${QS.map(q=>`<div class="rl">${q.l}</div><div class="chips">${q.o.map(o=>`<button type="button" class="chip" data-o="${o[0]}" data-i="${i}" data-k="${q.k}" onclick="pick(this)">${o[1]}</button>`).join("")}</div>`).join("")}<div class="rl">Traduction (facultatif)</div><input class="tr" aria-label="traduction" placeholder="ta traduction"><div class="vb"><button id="b${i}" onclick="ver(${i})">Vérifier</button></div><div class="fb" id="f${i}"></div></div>`).join("");
  upd()}

@@ -60,12 +60,12 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px
 <p class="sub">Indicatif présent, imparfait et parfait, actif et passif : <i>aimer</i>, <i>venir</i>, <i>éternuer</i> et <i>être</i></p>
 <div class="rule"></div>
 <p class="intro">Cet exercice sert à <b>bien identifier</b> les formes latines, mais aussi à <b>travailler les conjugaisons en français</b> ! Reporte-toi au poly qui donne les conjugaisons de <i>aimer</i>, <i>venir</i>, <i>éternuer</i> et des auxiliaires <i>être</i> et <i>avoir</i>.</p>
-<p class="intro">Pas de saisie : traduis sur une feuille ou dans ta tête, puis retourne la carte. Pour <i>sum</i>, tu rencontreras les mêmes temps, plus l’infinitif présent <i>esse</i>. Attention : un temps latin ne correspond pas toujours terme à terme à un temps français (le parfait latin se rend par un passé composé ou un passé simple).</p>
+<p class="intro">Pas de saisie : traduis sur une feuille ou dans ta tête, puis retourne la carte. Pour <i>sum</i>, tu rencontreras les mêmes temps, plus l’infinitif présent <i>esse</i>. J’ai mis énormément de formes dans cet exercice. Tu peux sauter des formes en cliquant sur « Forme suivante ». Et quand tu n’en peux plus, arrête-toi !</p>
 </header>
 <div class="pg" id="pg"></div>
 <div class="card cc">
 <div class="prim" id="pr"></div><div class="word" id="w"></div>
-<div id="act" hidden><button class="b2" onclick="rev(1)">Plusieurs réponses possibles ?</button><button class="b1" onclick="rev(0)">Retourner la carte</button></div>
+<div id="act" hidden><button class="b2" onclick="rev(1)">Plusieurs réponses possibles ?</button><button class="b2" onclick="skip()">Forme suivante →</button><button class="b1" onclick="rev(0)">Retourner la carte</button></div>
 <div class="fb" id="fb" style="text-align:left"></div>
 <div id="self" hidden><p class="ex">Ta réponse était :</p><button class="b1" onclick="nx(1)">✓ Bonne</button><button class="b2" onclick="nx(0)">✗ Fausse</button></div>
 <div id="nxw" hidden><button class="b1" id="nxb" onclick="go()"></button></div>
@@ -93,18 +93,19 @@ N(SUM,"sumus","Prés. ind., 1re pl","« nous sommes »",PA),N(SUM,"estis","Prés
 const $=id=>document.getElementById(id),sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function deck(){const g={};sh(POOL).forEach(c=>(g[c.p]=g[c.p]||[]).push(c));const out=[];let last=null;
  while(Object.values(g).some(a=>a.length)){let ks=Object.keys(g).filter(k=>g[k].length),el=ks.filter(k=>k!==last);if(!el.length)el=ks;const m=Math.max(...el.map(k=>g[k].length)),cs=el.filter(k=>g[k].length==m),k=cs[Math.floor(Math.random()*cs.length)];out.push(g[k].shift());last=k}return out}
-let q,i,onR,good;
-function start(){q=deck();i=0;onR=1;good=0;draw()}
+let q,i,onR,good,ans,skp;
+function start(){q=deck();i=0;onR=1;good=0;ans=0;skp=0;draw()}
 function draw(){$("fb").className="fb";$("act").hidden=$("self").hidden=$("nxw").hidden=true;
- if(i>=q.length){$("pg").textContent="Paquet terminé";$("pr").textContent="";$("w").textContent="";$("fb").className="fb show";$("fb").innerHTML=`<p class="ex"><b>${good} bonnes réponses sur ${q.length}.</b></p>`;$("nxb").textContent="Refaire un paquet";$("nxw").hidden=false;return}
+ if(i>=q.length){$("pg").textContent="Paquet terminé";$("pr").textContent="";$("w").textContent="";$("fb").className="fb show";$("fb").innerHTML=`<p class="ex"><b>${good} bonnes réponses sur ${ans} formes traitées.</b>${skp?` ${skp} formes passées.`:""}</p>`;$("nxb").textContent="Refaire un paquet";$("nxw").hidden=false;return}
  if(onR){$("pg").textContent="Avant de commencer";$("pr").innerHTML=[AMO,VEN,STE,SUM].map(x=>`<b>${x}</b>`).join("<br>");$("w").textContent="";$("fb").className="fb show";$("fb").innerHTML='<p class="ex">N.B. : si le Gaffiot ne donne pas de supin pour <i>sternuo</i>, c’est que le verbe est intransitif en latin : il n’existe donc logiquement aucune attestation de formes passives composées, puisque celles-ci se construisent sur un participe parfait passif (PPP) tiré justement du supin. Pour <i>sum</i>, on ne travaille que l’indicatif présent, imparfait, parfait, et l’infinitif présent <i>esse</i>.</p>';$("nxb").textContent="Commencer →";$("nxw").hidden=false;return}
  const c=q[i];$("pg").textContent=`Carte ${i+1} / ${q.length}`;$("pr").textContent="Temps primitifs : "+c.p;$("w").textContent=c.w;$("act").hidden=false}
 function go(){if(onR)onR=0;else if(i>=q.length)return start();draw()}
 function rev(sp){const c=q[i];let h;$("act").hidden=true;
  if(c.amb){h=(sp?"":"Avais-tu pensé aux deux lectures possibles ? ")+"<b>Deux réponses possibles !</b>"+c.r.map((r,n)=>`<p class="ex"><b>${n+1}) ${r[0]}</b>${/^Pft/.test(r[1])?" "+BAR+(r[2]?CIRC(r[2]):""):""} (${c.cj}) Formule : ${FM[r[1]]}</p>`).join("")+`<p class="ex">En regardant les temps primitifs, on s’aperçoit qu’il y a deux réponses possibles : seul le contexte permettra de trancher. ${c.n}${VOY(c.w)}</p>`}
- else{h=(sp?"<b>En fait, une seule lecture possible ici.</b> ":"")+`<p class="ex"><b>Traduction :</b> ${c.t} (${c.c}).${c.k==FA?" "+BAR:""}${c.ci?CIRC(c.ci):""}</p><p class="ex">${FN[c.k]||""}Formule : ${FM[c.k]}${c.k==PA&&c.p!=SUM?VOY(c.w):""}</p>${c.k==FP?ACCB:""}${/passif/.test(c.c)?`<p class="ex">${PASS}</p>`:""}`}
+ else{h=(sp?"<b>En fait, une seule lecture possible ici.</b> ":"")+`<p class="ex"><b>Traduction :</b> ${c.t} (${c.c}).${c.k==FA?" "+BAR:""}${c.ci?CIRC(c.ci):""}</p><p class="ex">${FN[c.k]||""}Formule : ${FM[c.k]}${c.k==PA&&c.p!=SUM?VOY(c.w):""}${c.k==FP?" Un parfait latin se traduit théoriquement par un passé composé ou un passé simple en français.":""}</p>${c.k==FP?ACCB:""}${/passif/.test(c.c)?`<p class="ex">${PASS}</p>`:""}`}
  $("fb").innerHTML=h;$("fb").className="fb show";$("self").hidden=false}
-function nx(ok){good+=ok;i++;draw()}
+function nx(ok){good+=ok;ans++;i++;draw()}
+function skip(){skp++;i++;draw()}
 start();
 </script>
 <script>(function(){function r(){parent.postMessage({conj05h:document.documentElement.scrollHeight},"*")}if(window.parent===window){document.getElementById("hf").hidden=false;document.body.classList.add("sa")}if(window.parent!==window){new ResizeObserver(r).observe(document.body);addEventListener("message",r);addEventListener("load",r)}})()</script>

@@ -103,7 +103,8 @@ C("legata est","lego1","1","3sg","f-sg","Elle a été léguée // Elle fut légu
 C("lecta sum","lego3","3","1sg","f-sg","J’ai été lue // Je fus lue",D("r:leg","d:i"))];
 const R=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV"];
 let sel,done;
-function build(){sel=IT.map(()=>({}));done=IT.map(()=>0);
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function build(){shuf(IT);sel=IT.map(()=>({}));done=IT.map(()=>0);
  document.getElementById("grid").innerHTML=IT.map((it,i)=>`<div class="card" id="c${i}"><div class="num">${R[i]}</div><div class="word">${it.f}</div><div class="lemma">${VP[it.vb]}</div>${QS.map(q=>`<div class="rl">${q.l}</div><div class="chips">${q.o.map(o=>`<button type="button" class="chip" data-o="${o[0]}" data-i="${i}" data-k="${q.k}" onclick="pick(this)">${o[1]}</button>`).join("")}</div>`).join("")}<div class="rl">Traduction (facultatif)</div><input class="tr" aria-label="traduction" placeholder="ta traduction"><div class="vb"><button id="b${i}" onclick="ver(${i})">Vérifier</button></div><div class="fb" id="f${i}"></div></div>`).join("");
  upd()}
 function pick(b){const i=+b.dataset.i;if(done[i])return;const k=b.dataset.k;sel[i][k]=b.dataset.o;

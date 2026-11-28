@@ -116,7 +116,9 @@ B("vincio","4","A",["pres"],"1pl",D("r:vinci","d:mus"),"4e : radical <i>vinci-</
 const CARDS=IT.filter(x=>!x.h),R=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV"],TOT=CARDS.reduce((s,c)=>s+c.bl.length*4,0);
 let sel,done;
 function card(it,i){return `<div class="card" id="c${i}"><div class="num">${R[i]}</div><div class="word">${it.f}</div>${it.vb.map(v=>`<div class="lemma">${VP[v]}</div>`).join("")}<div class="bks">${it.bl.map((b,j)=>`<div>${b.t?`<div class="bt">${b.t}</div>`:""}${QS.map(q=>`<div class="rl">${q.k=="t"&&it.d?"Temps (coche toutes les possibilités)":q.l}</div><div class="chips">${q.o.map(o=>`<button type="button" class="chip" data-o="${o[0]}" data-i="${i}" data-b="${j}" data-k="${q.k}" onclick="pick(this)">${o[1]}</button>`).join("")}</div>`).join("")}</div>`).join("")}</div><div class="vb"><button id="b${i}" onclick="ver(${i})">Vérifier</button></div><div class="fb" id="f${i}"></div></div>`}
-function build(){sel=CARDS.map(()=>({}));done=CARDS.map(()=>0);let n=0;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function mix(){const out=[];let sec=[];const fl=()=>{shuf(sec);out.push(...sec);sec=[]};IT.forEach(x=>{if(x.h){fl();out.push(x)}else sec.push(x)});fl();IT.length=0;IT.push(...out);CARDS.length=0;CARDS.push(...IT.filter(x=>!x.h))}
+function build(){mix();sel=CARDS.map(()=>({}));done=CARDS.map(()=>0);let n=0;
  document.getElementById("grid").innerHTML=IT.map(it=>it.h?`<h2 class="gh">${it.h}</h2>`:card(it,n++)).join("");upd()}
 function pick(b){const i=+b.dataset.i,j=+b.dataset.b;if(done[i])return;const k=b.dataset.k,o=b.dataset.o;sel[i][j]=sel[i][j]||{};const S=sel[i][j][k]=sel[i][j][k]||new Set();
  if(k=="t"&&CARDS[i].d){S.has(o)?S.delete(o):S.add(o)}else{S.clear();S.add(o)}
