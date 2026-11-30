@@ -63,8 +63,10 @@ const PERIODE = [
     {
       nom: "Version",
       fichiers: [
-        { nom: "Vers 01 — Analyser le texte latin ; corriger la copie de Marcus", url: "…", pictos: ["vers"], periode: "P1" }
+        { nom: "Vers 01 — Analyser le texte latin ; corriger la copie de Marcus", url: "Vers01.html", pictos: ["vers"], periode: "P1" }
       ]
     }
   ]
 },
+  { nom: "Thème", fichiers: [] }
+  ];
