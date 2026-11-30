@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vers01</title>
+<style>
+:root{--parch:#f7f0df;--paper:#fffaf0;--ink:#2f2419;--burg:#7b2230;--burg-soft:#f1dcdc;--line:#dccfb4;--ring:#3b5b8c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--parch);color:var(--ink);font:17px/1.55 Georgia,"Times New Roman",serif;padding:16px 14px 48px}
+main{max-width:720px;margin:0 auto}
+h1{font-size:1.5rem;color:var(--burg);margin:.2rem 0 .3rem}
+.sub{margin:0 0 .5rem;color:#5b4a38;font-size:.95rem}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.tools button,.cases button{min-height:48px;padding:6px 8px;border:2px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:.9rem;color:var(--ink);cursor:pointer;text-align:left;line-height:1.2}
+.tools button small{display:block;color:#6a5844;font-size:.78rem}
+.cases{display:flex;flex-wrap:wrap;gap:6px}
+.cases button{text-align:center;min-height:44px}
+button[aria-pressed="true"]{border-color:var(--burg)!important;outline:2px solid var(--burg)}
+.sentence{display:flex;flex-wrap:wrap;align-items:center;gap:8px 4px;font-style:italic;font-size:1.25rem;margin:.4rem 0}
+.sentence button{min-height:44px;padding:4px 8px;border:2px solid transparent;background:transparent;border-radius:6px;font:inherit;color:var(--ink);cursor:pointer}
+.sentence button.v{border-bottom:4px solid var(--burg);border-radius:0}
+.sentence button.c{border-color:var(--burg);border-radius:999px}
+.sentence button.a{text-decoration:underline dotted 2px;text-underline-offset:5px}
+.sentence button.p{outline:2px dashed var(--ring)}
+.ov{display:inline-flex;gap:2px;border:2px solid var(--ring);border-radius:999px;padding:0 6px}
+.br{color:var(--burg);font-weight:bold;font-style:normal;font-size:1.6rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:.6rem}
+.act{min-height:44px;padding:6px 16px;border:0;border-radius:8px;background:var(--burg);color:#fff;font:inherit;cursor:pointer}
+.act.alt{background:#fff;color:var(--burg);border:1px solid var(--burg)}
+.fb p{margin:.3rem 0;font-size:.95rem}
+.good{color:#3f6b2e}
+.no{color:#b5534a}
+.voc{margin:.8rem 0 0;padding:.6rem 0 0 1.1rem;border-top:1px solid var(--line);font-size:.92rem}
+.voc li{margin:.1rem 0}
+.voc li.rd{color:#c1121f}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tabs{display:flex;gap:6px;margin:.4rem 0 12px}
+.tab{flex:1;min-height:46px;border:2px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:.9rem;cursor:pointer;color:var(--ink)}
+.tab.on{background:var(--burg);color:#fff;border-color:var(--burg)}
+.how{background:#fff;border:2px solid var(--burg);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.how ol{margin:.3rem 0 .5rem;padding-left:1.2rem}
+.red{color:#c1121f}
+details.card summary{cursor:pointer}
+details ul,details ol{padding-left:1.2rem;margin:.3rem 0}
+details p{margin:.6rem 0 .2rem}
+.sentence button.gap{padding:4px 2px;min-width:22px;color:#9a8a6c;border:1px dashed var(--line);font-style:normal}
+h2{font-size:1.15rem;color:var(--burg);margin:.2rem 0 .4rem}
+.fbl{margin:.3rem 0;padding-left:1.2rem}
+.fbl li{margin:.25rem 0}
+.fb .ck{margin:.3rem 0;font-size:.95rem}
+.tr{color:#1f4e8c;font-weight:bold}
+p.tr{font-size:1.05rem}
+
+#p2 .rq{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+#p2 .rnum{font:700 .8rem sans-serif;color:var(--burg);text-transform:uppercase;letter-spacing:.06em}
+#p2 .rla{font-size:1.2rem;font-style:italic;margin:.2em 0 .1em}
+#p2 .rvoc{font-size:.88rem;color:#5b4f46;border-left:3px solid var(--line);padding-left:10px;margin:.2em 0 .9em}
+#p2 .rvoc div{margin:.1rem 0}
+#p2 .rlbl{font:600 .85rem sans-serif;color:#6b5d52;margin:.6em 0 .2em}
+#p2 .rcopy{background:var(--burg-soft);border-radius:10px;padding:10px 12px;line-height:2.2}
+#p2 .rw{cursor:pointer;border-radius:6px;padding:4px 3px;border:1px solid transparent;user-select:none;-webkit-tap-highlight-color:transparent}
+#p2 .rw.sel{background:#f5c7c0;border-color:var(--burg)}
+#p2 .rdone .rw{cursor:default}
+#p2 .rw.hit{background:#d9efd9;border-color:#5a9a5a}
+#p2 .rw.miss{background:#fde7c8;border-color:#d98a1f}
+#p2 .rw.fp{background:#e6e6e6;text-decoration:line-through}
+#p2 .rnb{font:600 .9rem sans-serif;margin:.7em 0 .3em}
+#p2 .rchk{display:flex;flex-wrap:wrap;gap:6px 12px;font:.88rem sans-serif}
+#p2 .rchk label{display:flex;align-items:center;gap:4px;padding:5px 6px;border-radius:8px}
+#p2 .rchk label.g{background:#d9efd9}#p2 .rchk label.b{background:#fde7c8}
+#p2 .rres{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+#p2 .rdone .rres{display:block}
+#p2 .rok{background:#d9efd9;border-radius:8px;padding:8px 10px;margin:6px 0}
+#p2 .rbox{border:2px solid var(--burg);border-radius:10px;background:#fff;padding:8px 12px;margin:8px 0}
+#p2 .rerr{color:#c1121f;font-size:1rem;margin:.4em 0}
+#p2 .rerr b{color:#c1121f}
+#p2 .rbv{color:#000;font-size:.85rem;margin:.6em 0 .2em;padding-top:.5em;border-top:1px dashed var(--line)}
+#p2 .rbv b{color:#000}
+#p2 .rn{font-size:.95rem;margin:.4em 0}
+#p2 .rn b{color:var(--burg)}
+#p2 .rtypes{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none;margin:6px 0 0}
+#p2 .rtypes li{background:var(--burg-soft);border-radius:10px;padding:3px 10px;font-size:.88rem}
+#p2 #rscore{position:sticky;bottom:8px;background:var(--burg);color:#fff;text-align:center;border-radius:12px;padding:8px;font:600 .95rem sans-serif}
+</style>
+</head>
+<body>
+<main>
+<h1>Vers01</h1>
+<div class="tabs"><button class="tab on" id="t1">1. Travailler sur le texte latin</button><button class="tab" id="t2">2. Corriger une copie pour s’améliorer</button></div>
+
+<section id="p1">
+<div class="how">
+<b>Comment faire ?</b>
+<ol>
+<li><b>Choisis un outil</b> dans la case « Outils » plus bas.</li>
+<li><b>Touche les mots</b> de la phrase pour les annoter (la case de l’outil explique comment).</li>
+<li>Appuie sur <b>Vérifier</b>. Si tu t’aperçois d’une erreur, utilise <b>Annuler</b> ou la <b>Gomme</b>.</li>
+</ol>
+<p>Suis la méthode : <b>identifier les verbes</b> ; <b>repérer les groupes prépositionnels, les subordonnées</b> ; <b>identifier les cas et en déduire la fonction</b>, etc. Aide-toi du <b><u>polycopié « Conseils pour briller en traduction »</u></b> (I-A) ou de la fiche ci-dessous.</p>
+<p class="red">Les mots en rouge dans le vocabulaire sont à connaître pour le CB : leur sens n’est pas donné (« : / »).</p>
+</div>
+
+<details class="card"><summary><b>Fiche méthode</b> (le polycopié en bref)</summary>
+<p><b>Les 3 étapes (I-A)</b></p>
+<ol>
+<li><b>Les verbes</b> : souligner les verbes conjugués (souvent en fin de proposition) et les infinitifs, puis les analyser avec les temps primitifs.</li>
+<li><b>Propositions et mots invariables</b> : encadrer les conjonctions de subordination et délimiter les propositions par des [ ] ; repérer les prépositions et le cas qui les suit (groupe prépositionnel) ; repérer aussi conjonctions de coordination et adverbes.</li>
+<li><b>Les mots restants</b> : nominatif = sujet ou attribut du sujet ; accusatif = COD ; datif = COI ; génitif = complément du nom ; ablatif : voir ci-dessous. Pour analyser un cas, toujours vérifier la déclinaison (et le genre) du nom.</li>
+</ol>
+<p><b>Ordre des mots (II)</b></p>
+<ul>
+<li>Ordre habituel : sujet – compléments – verbe ; l’attribut précède le verbe.</li>
+<li>Le déterminant précède le déterminé : le génitif avant le nom qu’il complète (<i>Marci filia</i>), l’adjectif avant le nom en général (<i>saevus lupus</i>).</li>
+<li>Postposés : les possessifs (<i>amicus meus</i>) et les adjectifs formés sur des noms propres (<i>populus Romanus</i>).</li>
+</ul>
+<p><b>Grammaire (III)</b></p>
+<ul>
+<li>Les adjectifs s’accordent en genre, nombre <b>et cas</b>.</li>
+<li>Verbe au passif : chercher le complément d’agent = <i>a / ab</i> + ablatif (« par »).</li>
+<li>Ablatif seul : tester <b>par – de – avec – grâce à – à cause de</b>.</li>
+<li>L’attribut du sujet s’accorde avec le sujet, même non exprimé (<i>laeta es</i> : tu es joyeuse).</li>
+</ul>
+<p><b>Noms propres (IV)</b> : ils se déclinent ; en français on les met au nominatif (<i>Marcum amo</i> : j’aime Marcus) ; suivre le vocabulaire donné.</p>
+<p><b>Traduire (I-B) et relire (I-C)</b> : prendre les mots latins dans l’ordre français sujet – verbe – compléments ; revérifier cas et fonction ; la traduction doit avoir un sens et être en bon français. Relire sans le latin sous les yeux : si une phrase « sonne faux », retourner à l’analyse.</p>
+</details>
+
+<div class="nav">
+<button class="act alt" id="prev">◀</button>
+<span id="num"></span>
+<button class="act alt" id="next">▶</button>
+</div>
+
+<div class="card">
+<p class="sub"><b>Outils</b></p>
+<div class="tools" id="tools"></div>
+<p class="sub"><b>Identifier le cas</b> : choisis une couleur, puis touche le nom ou l’adjectif.</p>
+<div class="cases" id="cases"></div>
+</div>
+
+<div class="card">
+<div class="sentence" id="sent"></div>
+<ul class="voc" id="voc"></ul>
+<div class="row">
+<button class="act" id="chk">Vérifier</button>
+<button class="act alt" id="und">Annuler</button>
+<button class="act alt" id="sol">Voir le corrigé</button>
+<button class="act alt" id="rst">Recommencer</button>
+</div>
+<div class="fb" id="fb"></div>
+</div>
+</section>
+
+<section id="p2" hidden>
+<div class="how">
+<h2>Relire la copie de Marcus</h2>
+<p>Marcus a traduit des phrases latines… un peu vite. Il n’a pas assez révisé ou n’est pas assez rigoureux : il se trompe sur les temps, les voix, n’analyse pas assez les cas, fait des fautes en français, ne se souvient pas de mes mises en garde, de mes « trucs »… À toi de jouer le <b>correcteur</b> : relis la phrase latine et sa copie, puis :</p>
+<ol>
+<li><b>touche le(s) mot(s) fautif(s)</b> de la traduction de Marcus (le nombre d’erreurs est indiqué) ;</li>
+<li><b>coche le(s) type(s) d’erreur</b> (si tu vois où est l’erreur mais n’arrives pas à en identifier le type, ce n’est pas grave : passe à l’étape suivante) ;</li>
+<li>donne (mentalement) la bonne traduction, <i>puis seulement</i> appuie sur « Voir la correction ».</li>
+</ol>
+<p>Si tu as repéré les mots fautifs sans réussir à nommer le type d’erreur, appuie quand même sur « Voir la correction » : tu pourras vérifier si tu as bien vu les erreurs de Marcus.</p>
+<p>Une relecture attentive, c’est la moitié de la version : en corrigeant Marcus, tu apprends à te relire toi-même.</p>
+<p class="sub"><b>Types d’erreurs possibles</b></p>
+<ul class="rtypes" id="rleg"></ul>
+<p class="rn"><b>N.B. :</b> la phrase française de Marcus a toujours un sens, même avec l’erreur. Une erreur peut cacher une autre !</p>
+<p class="rn"><b>Règle de comptage :</b> on compte les <b>causes</b>, pas les mots touchés. Si une faute en entraîne d’autres (un verbe actif au lieu de passif, et du coup le complément d’agent pris pour un COD), c’est <b>une seule erreur</b> : touche le mot que tu veux, ou plusieurs, c’est accepté. Seuls les mots qui n’ont rien de faux sont comptés « barrés ».</p>
+</div>
+<div id="rlist"></div>
+<div id="rscore">Erreurs trouvées : 0 / 0</div>
+</section>
+</main>
+
+<script>
+/* Couleurs des cas : à modifier ici pour suivre le code du manuel */
+const CASES=[["nom","Nominatif","#d9ebcf"],["voc","Vocatif","#fbe3c8"],["acc","Accusatif","#f6d3d0"],["gen","Génitif","#fdf1b8"],["dat","Datif","#cfe3f5"],["abl","Ablatif","#e6d9f2"]];
+const CC=Object.fromEntries(CASES.map(c=>[c[0],c[2]]));
+const TOOLS=[
+ ["verb","Verbes conjugués et infinitifs","souligner. Forme composée : souligner le participe <b>et</b> la forme de <i>esse</i>"],
+ ["conj","Conjonction de subordination","entourer d’un rond : toucher le mot"],
+ ["ov","Groupe prépositionnel","ovale : toucher le 1er puis le dernier mot du groupe"],
+ ["br","Proposition subordonnée","crochets : toucher l’espace juste avant le 1er mot, puis juste après le dernier"],
+ ["eras","Gomme","toucher un mot pour effacer ses annotations"]
+];
+const NAMES={verb:"Verbes",conj:"Conjonction",ov:"Groupes prépositionnels",br:"Crochets",cas:"Cas"};
+const HINT={
+ verb:"Souligne les verbes conjugués et les infinitifs. Pour une forme composée (participe + forme de esse), souligne les deux mots.",
+ conj:"Repère le petit mot qui ouvre la subordonnée.",
+ ov:"Chaque préposition avec les mots qu’elle introduit, un ovale par groupe.",
+ br:"Crochet ouvrant juste avant la conjonction, crochet fermant juste après le verbe qui clôt la subordonnée.",
+ cas:"Colorie chaque nom selon son cas, ainsi que les adjectifs qui s’accordent avec lui, y compris dans les groupes prépositionnels."
+};
+const S=[
+{w:["Marcum","Cornelia","vidit."],
+ verb:[2],conj:[],ov:[],br:[null,null],cas:{0:"acc",1:"nom"},
+ fr:"Cornélie a vu Marcus.",ps:"Cornélie vit Marcus.",
+ voc:["*Marcus*, *i* (M) : Marcus","*Cornelia*, *ae* (F) : Cornélie","*video*, *es*, *ere*, *vidi*, *visum* : voir"],
+ ok:{verb:["*vidit* : parfait de l’indicatif, 3e pers. du sg.","Si tu as mis un présent, c’est que tu n’as pas fait attention que *video*, *ere* est un verbe de la 2e conjugaison : radical du présent *vide-* + *-t* (terminaison active de la 3e pers. du sg.) ⇒ on aurait eu un *e* et non un *i* (*videt*)."],conj:"Pas de conjonction de subordination.",ov:"Pas de préposition.",br:"Pas de subordonnée : une seule proposition.",cas:"Voir le détail ci-dessous."},
+ pre:"**Je rappelle que l’ordre des mots est souple en latin !** Si vous avez simplement suivi l’ordre des mots sans analyser, vous avez mis un acc. sg. en sujet et un nominatif sg. en COD, ce qui est incohérent.",
+ cn:{0:"*Marcum* : accusatif sg, COD, placé en tête pour être mis en relief.",1:"*Cornelia* : nominatif sg, sujet (pas un ablatif : pas de préposition et verbe actif). L’ordre COD – sujet – verbe est possible : c’est le cas qui donne la fonction, pas la place (polycopié II)."}},
+{w:["Etsi","discipulus","magistri","iram","timebat,","semper","garriebat."],
+ verb:[4,6],conj:[0],ov:[],br:[0,4],cas:{1:"nom",2:"gen",3:"acc"},
+ fr:"Bien que l’élève craignît la colère du maître, il bavardait toujours.",alt:"Même si l’élève craignait la colère du maître, il bavardait toujours.",rem2:"Ici par ex., si vous avez écrit « craignît » sans accent circonflexe, vous aboutissez à une grosse faute de mode en français, puisque « il craignit » sans accent circonflexe est un passé simple et non un subjonctif imparfait.",rem:"Je rappelle que j’ai conseillé, si vous avez un doute, de remplacer « bien que » par « même si », car cela évite les éventuels soucis avec le subjonctif en français.",
+ voc:["!*etsi* : /","!*discipulus*, *i* (M) : /","!*magister*, *magistri* (M) : /","*ira*, *ae* (F) : colère","*timeo*, *es*, *ere*, *timui* : craindre","!*semper* : /","*garrio*, *is*, *ire*, *garrivi*, *garritum* : bavarder"],
+ ok:{verb:"*timebat* et *garriebat* : imparfaits de l’indicatif, 3e pers. du sg.",conj:"*Etsi* : conjonction de subordination, « bien que » (+ indicatif en latin).",ov:"Pas de préposition dans cette phrase.",br:"[ *Etsi* … *timebat* ] ; la principale est *semper garriebat*.",cas:"Voir le détail ci-dessous."},
+ cn:{1:"*discipulus* : nominatif, sujet de *timebat*.",2:"*magistri* : génitif sg, complément du nom *iram* (ne peut ici être au nominatif pl. : le verbe est au singulier et *discipulus* est forcément au nominatif donc sujet). Il est placé avant le nom qu’il complète (polycopié II : *Marci filia*) ; en français on inverse : « la colère du maître ».",3:"*iram* : accusatif, COD de *timebat*."},
+ note:["*Etsi* : indicatif en latin ; en français, bien que + subjonctif.","Les modes étant différents dans les deux langues, cela fait souvent commettre des erreurs !","C’est encore plus le cas quand, en raison de la concordance des temps en français, il faut comme ici un subj. impft qu’on utilise rarement à l’oral.","**Attention : si on ne met pas l’accent circonflexe quand il est nécessaire, on transforme un subj. impft en indicatif passé simple : grosse pénalité !**"]},
+{w:["In","silvam","cum","avo","tuo","numquam","ambulavisti","quia","timida","es."],
+ verb:[6,9],conj:[7],ov:[[0,1],[2,4]],br:[7,9],cas:{1:"acc",3:"abl",4:"abl",8:"nom"},
+ fr:"Tu ne t’es jamais promenée dans la forêt avec ton grand-père parce que tu es peureuse.",ps:"Tu ne te promenas jamais dans la forêt avec ton grand-père parce que tu es peureuse.",
+ voc:["!*in* : /","!*cum* : /","!*numquam* : /","!*quia* : /","*silva*, *ae* (F) : forêt","*avus*, *i* (M) : grand-père","*tuus*, *a*, *um* : possessif de la 2e pers. du sg. : ton, ta, tes","*ambulo*, *as*, *are*, *ambulavi*, *ambulatum* : se promener","*timidus*, *a*, *um* : peureux, craintif","!*sum*, *es*, *esse*, *fui* : /"],
+ ok:{verb:["*ambulavisti* : parfait actif, 2e pers. du sg.","La terminaison *-isti* est forcément celle du parfait actif, 2e pers. du sg. : elle n’existe qu’au parfait actif.","*es* : présent de *sum*, 2e pers. du sg.","Le sujet « tu » n’est pas exprimé.","Si tu as mis « promenée » au féminin, tu as eu raison : l’attribut *timida* est au féminin (polycopié III-D), donc « tu » désigne une femme, même si le sujet n’est pas exprimé ; et en français le participe passé de « tu t’es promenée » (verbe pronominal conjugué avec être) s’accorde avec le sujet."],conj:"*quia* : conjonction de subordination, « parce que » (+ indicatif).",ov:"*In silvam* (*in* + acc. : mouvement) et *cum avo tuo* (*cum* + abl.) ; le possessif *tuo* fait partie du groupe.",br:"[ *quia* … *es* ] ; la principale est *In silvam* … *ambulavisti*.",cas:"Voir le détail ci-dessous."},
+ cn:{1:"*silvam* : accusatif après *in* (mouvement).",3:"*avo* : ablatif après *cum*.",4:"*tuo* : ablatif sg, possessif postposé (polycopié II), accordé en cas, genre et nombre avec *avo* (polycopié III-A).",8:"*timida* : nominatif féminin, attribut du sujet « tu » non exprimé (polycopié III-D). Gare au genre en français : « peureuse », « promenée »."}},
+{w:["Consiliis","meis","Corneliam","delectavisti."],
+ verb:[3],conj:[],ov:[],br:[null,null],cas:{0:"abl",1:"abl",2:"acc"},
+ fr:"Tu as charmé Cornélie grâce à mes conseils.",ps:"Tu charmas Cornélie grâce à mes conseils.",
+ voc:["*consilium*, *ii* (N) : conseil","*meus*, *a*, *um* : possessif de la 1re pers. du sg. : mon, ma, mes","*Cornelia*, *ae* (F) : Cornélie","*delecto*, *as*, *are*, *delectavi*, *delectatum* : charmer"],
+ ok:{verb:["*delectavisti* : parfait actif, 2e pers. du sg.","La terminaison *-isti* est forcément celle du parfait actif, 2e pers. du sg. : elle n’existe qu’au parfait actif.","Sujet « tu » non exprimé."],conj:"Pas de conjonction de subordination.",ov:"Pas de préposition : l’ablatif est seul.",br:"Pas de subordonnée.",cas:"Voir le détail ci-dessous."},
+ cn:{0:"*consiliis* : datif ou ablatif pl. Le COD est déjà *Corneliam*, donc pas de datif : c’est un ablatif seul. On applique le truc (polycopié III-C) : essayer de traduire avec par / de / avec / grâce à / à cause de → « grâce à » convient (ici, complément de moyen).",1:"*meis* : ablatif pl., possessif postposé (polycopié II), accordé en cas, genre et nombre avec *consiliis* (polycopié III-A).",2:"*Corneliam* : accusatif, COD de *delectavisti*."}},
+{w:["Oppidum","Troianum","a","Graecis","dolo","expugnatum","est."],
+ verb:[5,6],conj:[],ov:[[2,3]],br:[null,null],cas:{0:"nom",1:"nom",3:"abl",4:"abl"},
+ fr:"La ville troyenne a été prise par les Grecs grâce à la ruse.",ps:"La ville troyenne fut prise par les Grecs grâce à la ruse.",
+ voc:["*oppidum*, *i* (N) : ville","*Troianus*, *a*, *um* : troyen","*Graecus*, *i* (M) : Grec","*dolus*, *i* (M) : ruse","*expugno*, *as*, *are*, *expugnavi*, *expugnatum* : prendre d’assaut","!*a* / *ab* : /"],
+ ok:{verb:["*expugnatum est* : parfait passif, à souligner en entier et à traduire par un seul verbe.","Formation en latin : participe parfait passif (4e temps primitif, accordé avec le sujet) *expugnatum* + *esse* au présent : *est*.","Rappel : en français, le passif se forme avec l’auxiliaire « être » mis au temps du passif voulu + le participe passé.","Ici, passé composé passif : « a été » (verbe être au passé composé) + « prise » (participe passé, accordé avec le sujet).","**Attention !** J’ai signalé que la traduction des parfaits passifs vous fait souvent faire des fautes de temps en traduction, parce que vous avez tendance à mettre un présent passif à cause du verbe *esse* au présent dans la forme latine."],conj:"Pas de conjonction de subordination.",ov:"*a Graecis* : *a* + ablatif avec un passif = complément d’agent (polycopié III-B).",br:"Pas de subordonnée.",cas:"Voir le détail ci-dessous."},
+ cn:{0:"*oppidum* : neutre, nominatif = accusatif. Le verbe est passif, donc c’est le sujet (nominatif), puisqu’un verbe au passif ne peut avoir de COD.",1:["*Troianum* : nominatif neutre sg, adjectif formé sur un nom propre, postposé (polycopié II), accordé en cas, genre et nombre avec *oppidum* (polycopié III-A).","Rappel : en français, pour les gentilés, le **nom** prend une majuscule (« les Grecs ») mais l’**adjectif** n’en prend pas (« la ville troyenne »), alors qu’en latin il y a toujours une majuscule."],3:["*Graecis* : ablatif après *a*, complément d’agent.","Rappel : en français, pour les gentilés, le **nom** prend une majuscule (« les Grecs ») mais l’**adjectif** n’en prend pas (« la ville troyenne »), alors qu’en latin il y a toujours une majuscule."],4:"*dolo* : ablatif seul (pas de préposition : ce n’est pas l’agent, qui serait introduit par *a*). On applique le truc (polycopié III-C) : essayer de traduire avec par / de / avec / grâce à / à cause de → « grâce à » convient (ici, complément de moyen ou de manière)."}}
+];
+let n=0,tool=null,st,hist=[];
+const $=s=>document.querySelector(s);
+const it=s=>s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\*(.+?)\*/g,"<i>$1</i>").replace(/polycopié ([IV]+(?:-[A-D])?)/g,"<b><u>polycopié $1</u></b>");
+const fmt=t=>Array.isArray(t)?it(t[0])+'<ul class="fbl">'+t.slice(1).map(x=>"<li>"+it(x)+"</li>").join("")+"</ul>":it(t);
+const ul=a=>a.length?'<ul class="fbl">'+a.map(x=>"<li>"+fmt(x)+"</li>").join("")+"</ul>":"";
+const same=(a,b)=>a.length===b.length&&a.every(v=>b.includes(v));
+function snap(){hist.push({verb:[...st.verb],conj:[...st.conj],col:Object.assign({},st.col),ov:st.ov.map(r=>r.slice()),pend:st.pend,s:st.s,e:st.e});if(hist.length>50)hist.shift();}
+function undo(){const h=hist.pop();if(!h)return;st={verb:new Set(h.verb),conj:new Set(h.conj),col:h.col,ov:h.ov,pend:h.pend,s:h.s,e:h.e};$("#fb").innerHTML="";draw();}
+function tapGap(g){
+ $("#fb").innerHTML="";snap();
+ if(st.s===null||st.e!==null){st.s=g;st.e=null;}
+ else if(g>st.s){st.e=g-1;}
+ else{st.s=g;}
+ draw();
+}
+function init(){hist=[];st={verb:new Set(),conj:new Set(),col:{},ov:[],pend:null,s:null,e:null};$("#fb").innerHTML="";load();}
+function load(){
+ $("#num").textContent="Phrase "+(n+1)+" / "+S.length;
+ $("#voc").innerHTML=S[n].voc.map(v=>v[0]==="!"?'<li class="rd">'+it(v.slice(1))+"</li>":"<li>"+it(v)+"</li>").join("");
+ draw();
+}
+function draw(){
+ $("#tools").innerHTML=TOOLS.map(t=>'<button data-id="'+t[0]+'" aria-pressed="'+(tool===t[0])+'">'+t[1]+'<small>'+t[2]+'</small></button>').join("");
+ $("#cases").innerHTML=CASES.map(c=>'<button data-id="'+c[0]+'" style="background:'+c[2]+'" aria-pressed="'+(tool===c[0])+'">'+c[1]+'</button>').join("");
+ document.querySelectorAll("#tools button,#cases button").forEach(b=>b.onclick=()=>{tool=b.dataset.id;st.pend=null;draw();});
+ let h="";
+ S[n].w.forEach((w,i)=>{
+  if(tool==="br")h+='<button class="gap" data-g="'+i+'">┆</button>';
+  if(i===st.s)h+='<span class="br">[</span>';
+  if(st.ov.some(r=>r[0]===i))h+='<span class="ov">';
+  const c=[];
+  if(st.verb.has(i))c.push("v");
+  if(st.conj.has(i))c.push("c");
+    if(st.pend===i)c.push("p");
+  const bg=st.col[i]?' style="background:'+CC[st.col[i]]+'"':"";
+  h+='<button data-i="'+i+'" class="'+c.join(" ")+'"'+bg+'>'+w+'</button>';
+  if(st.ov.some(r=>r[1]===i))h+='</span>';
+  if(i===st.e)h+='<span class="br">]</span>';
+ });
+ if(tool==="br")h+='<button class="gap" data-g="'+S[n].w.length+'">┆</button>';
+ $("#sent").innerHTML=h;
+ document.querySelectorAll("#sent button[data-i]").forEach(b=>b.onclick=()=>tap(+b.dataset.i));
+ document.querySelectorAll("#sent button[data-g]").forEach(b=>b.onclick=()=>tapGap(+b.dataset.g));
+}
+function tap(i){
+ if(!tool){$("#fb").innerHTML='<p class="no">Choisis d’abord un outil.</p>';return;}
+ $("#fb").innerHTML="";
+ if(tool==="br"){$("#fb").innerHTML='<p class="no">Pour les crochets, touche l’espace pointillé juste avant le 1er mot, puis juste après le dernier.</p>';return;}
+ snap();
+ if(tool==="verb"||tool==="conj"){const s=st[tool];s.has(i)?s.delete(i):s.add(i);}
+ else if(tool==="ov"){
+  const k=st.ov.findIndex(r=>i>=r[0]&&i<=r[1]);
+  if(st.pend===null){
+   if(k>=0)st.ov.splice(k,1);else st.pend=i;
+  }else{
+   const a=Math.min(st.pend,i),b=Math.max(st.pend,i);
+   if(!st.ov.some(r=>a<=r[1]&&b>=r[0]))st.ov.push([a,b]);
+   st.pend=null;
+  }
+ }
+ else if(tool==="eras"){st.verb.delete(i);st.conj.delete(i);delete st.col[i];const k=st.ov.findIndex(r=>i>=r[0]&&i<=r[1]);if(k>=0)st.ov.splice(k,1);st.pend=null;}
+ else{st.col[i]===tool?delete st.col[i]:st.col[i]=tool;}
+ draw();
+}
+$("#chk").onclick=()=>{
+ const d=S[n];
+ const ovs=a=>a.map(r=>r.join("-")).sort();
+ const casOk=Object.keys(d.cas).every(k=>st.col[k]===d.cas[k])&&Object.keys(st.col).every(k=>d.cas[k]);
+ const r={verb:same([...st.verb],d.verb),conj:same([...st.conj],d.conj),ov:same(ovs(st.ov),ovs(d.ov)),br:st.s===d.br[0]&&st.e===d.br[1],cas:casOk};
+ let k=0,h="";
+ Object.keys(r).forEach(id=>{
+  if(r[id])k++;
+  const em=id==="br"?d.br[0]===null:(Array.isArray(d[id])&&d[id].length===0);
+  h+='<div class="ck '+(r[id]?"good":"no")+'">'+(r[id]?"✓ ":"✗ ")+NAMES[id]+" : "+(r[id]?fmt(d.ok[id]):(em?"Il n’y en a pas dans cette phrase : ne marque rien.":HINT[id]))+'</div>';
+ });
+ const ex=[];
+ if(d.pre)ex.push(d.pre);
+ if(!casOk)Object.keys(d.cn).filter(i=>st.col[i]!==d.cas[i]).forEach(i=>ex.push(d.cn[i]));
+ if(d.note)ex.push(d.note);
+ $("#fb").innerHTML=h+ul(ex)+'<p><b>'+k+' / 5</b></p>';
+};
+$("#sol").onclick=()=>{
+ snap();
+ const d=S[n];
+ st={verb:new Set(d.verb),conj:new Set(d.conj),col:Object.assign({},d.cas),ov:d.ov.map(r=>r.slice()),pend:null,s:d.br[0],e:d.br[1]};
+ draw();
+ const it2=Object.keys(d.ok).filter(k=>k!=="cas").map(k=>d.ok[k]);
+ if(d.pre)it2.push(d.pre);
+ Object.values(d.cn).forEach(t=>it2.push(t));
+ if(d.note)it2.push(d.note);
+ $("#fb").innerHTML='<p class="tr">'+it(d.fr)+'</p>'
+ +(d.alt?'<p>Avec « même si » : <span class="tr">'+it(d.alt)+'</span></p>':'')
+ +(d.rem?'<p><b>'+it(d.rem)+'</b></p>':'')
+ +(d.rem2?'<p class="red">'+it(d.rem2)+'</p>':'')
+ +(d.ps?'<p>(ou, si vous voulez mettre un passé simple : <span class="tr">'+it(d.ps)+'</span>)</p><p><b>Rappel</b> : comme en français, le passé simple est davantage source d’erreurs (formes, accents) : méfiez-vous, surtout en version sur table.</p>':'')
+ +ul(it2);
+};
+$("#und").onclick=undo;
+[["t1","p1"],["t2","p2"]].forEach(([t,p],_,all)=>$("#"+t).onclick=()=>all.forEach(([a,b])=>{$("#"+a).classList.toggle("on",a===t);$("#"+b).hidden=b!==p;}));
+$("#rst").onclick=init;
+$("#prev").onclick=()=>{n=(n+S.length-1)%S.length;init();};
+$("#next").onclick=()=>{n=(n+1)%S.length;init();};
+init();
+</script>
+<script>
+(function(){
+const T={cas:"Cas / fonction",voix:"Voix (actif / passif)",temps:"Temps",pers:"Personne",nb:"Nombre (sg / pl)",genre:"Genre",fr:"Faute en français"};
+// m : copie de Marcus. "_" = espace insécable dans un groupe ; "|n" = mot fautif n° n
+const D=[
+{la:"Agricolam nauta laudat.",
+ voc:["agricola, -ae, m. : agriculteur","nauta, -ae, m. : marin","laudo, -as, -are, laudavi, laudatum : louer"],
+ m:"L’agriculteur|1 loue le_marin.|1",ok:"Le marin loue l’agriculteur.",
+ e:{1:["cas","<b>Marcus n’a pas suivi mes conseils</b> : il s’est contenté de prendre les mots dans l’ordre du latin sans les analyser ! Il aurait dû voir, en analysant les terminaisons des noms, quel mot était au nominatif, donc sujet (<i>nauta</i>), et quel mot était à l’accusatif, donc ici COD (<i>agricolam</i>)."]}},
+{la:"Puellae a magistris laudantur.",
+ voc:["puella, -ae, f. : jeune fille","magister, -tri, m. : maître","laudo, -as, -are, laudavi, laudatum : louer"],
+ m:"Les jeunes_filles sont louées par le_maître.|1",ok:"Les jeunes filles sont louées par les maîtres.",
+ e:{1:["nb","<i>magistris</i> est un <b>ablatif pluriel</b> (le singulier serait <i>magistro</i>) : complément d’agent <i>a magistris</i> = « par les maîtres ». <b>Marcus n’a pas enregistré ce que j’ai répété de nombreuses fois : quand on a un verbe au passif, on vérifie s’il n’y a pas un groupe prépositionnel à l’ablatif introduit par <i>a / ab</i> qui serait le complément d’agent de ce passif !</b>"]}},
+{la:"Epistulam Marci amico scripsisti.",
+ voc:["epistula, -ae, f. : lettre","Marcus, -i, m. : Marcus","amicus, -i, m. : ami","scribo, -is, -ere, scripsi, scriptum : écrire"],
+ m:"Vous|1 avez|1 écrit une lettre à l’ami de_Marcus.",ok:"Tu as écrit une lettre à l’ami de Marcus.",
+ e:{1:["pers","<i>-isti</i> = 2<sup>e</sup> pers. du <b>singulier</b> (tu). Pour « vous », il faudrait <i>scripsistis</i>. <b>J’ai signalé que c’est une erreur fréquente !</b>"]},
+ bravo:"Je peux quand même féliciter Marcus : il a bien vu que <i>Marci</i> est un <b>génitif singulier</b>, complément du nom <i>amico</i>. <b>Rappel</b> : le complément du nom est en général placé <b>devant</b> le nom qu’il complète (<i>Marci amico</i> = « à l’ami de Marcus »). Par ailleurs, en traduisant par le passé composé, il a évité un éventuel barbarisme sur le passé simple (ce serait « vous écrivîtes », avec accent circonflexe)."},
+{la:"Puellae laetae non erant.",
+ voc:["puella, -ae, f. : jeune fille","laetus, -a, -um : joyeux, heureux","sum, es, esse, fui, — : être"],
+ m:"Les jeunes filles ne furent|1 pas heureuses.",ok:"Les jeunes filles n’étaient pas heureuses.",
+ e:{1:["temps","<i>erant</i> est un <b>imparfait</b> (« étaient »). Le passé simple serait <i>fuerunt</i> (thème du parfait <i>fu-</i>). <b>Marcus doit absolument revoir ESSE aux temps déjà appris.</b>"]}},
+{la:"Romani Graecos vicerunt.",
+ voc:["Romanus, -i, m. : Romain","Graecus, -i, m. : Grec","vinco, -is, -ere, vici, victum : vaincre"],
+ m:"Les romains|1 ont vaincu les Grecs.",ok:"Les Romains ont vaincu les Grecs.",
+ e:{1:["fr","Les noms de peuples prennent une <b>majuscule</b> (les Romains, les Grecs) ; seuls les adjectifs n’en prennent pas (la langue romaine)."]},
+ bravo:"<b>Bravo à Marcus</b> : il a évité de risquer une faute sur le passé simple de <i>vaincre</i> (« ils <i>vainquirent</i> ») en choisissant un <b>passé composé</b>. Retiens-le : <b>au moindre doute sur une forme de passé simple, mets un passé composé</b> !"},
+{la:"Magister discipulis libros legebat. Intente audiebant. Fabula enim delectabantur.",
+ voc:["magister, -tri, m. : maître","discipulus, -i, m. : élève","liber, libri, m. : livre","lego, -is, -ere, legi, lectum : lire","intente : attentivement","audio, -is, -ire, audivi, auditum : écouter","fabula, -ae, f. : histoire","enim : en effet","delecto, -as, -are, delectavi, delectatum : réjouir, charmer"],
+ m:"Le maître lisait un_livre|1 aux élèves. Ils écoutaient attentivement. En_effet l’histoire|2 les|2 charmait.|2",
+ ok:"Le maître lisait des livres aux élèves. Ils écoutaient attentivement. En effet, ils étaient charmés par l’histoire.",
+ e:{1:["nb","<i>libros</i> est un <b>accusatif pluriel</b> (-<i>os</i>) : « des livres »."],2:["voix","<i>delectabantur</i> est un <b>passif</b> (-<i>ntur</i>, imparfait -<i>ba-</i>) : le sujet est « ils » (les élèves), pas <i>fabula</i>. <i>Fabula</i> est ici un <b>ablatif seul</b> (cause) : « par / grâce à l’histoire ». Marcus a lu un actif et fait de <i>fabula</i> un sujet. Ou ne s’est-il pas souvenu de mon « truc » quand on a un ablatif seul dont on ne sait que faire ? On essaie de traduire avec : <i>par, de, avec, grâce à, à cause de</i>."]}},
+{la:"Quamquam Marcus fessus erat, assidue laborabat.",
+ voc:["quamquam : bien que","fessus, -a, -um : fatigué","assidue : assidûment","laboro, -as, -are, laboravi, laboratum : travailler","sum, es, esse, fui, — : être"],
+ m:"Bien_que Marcus était|1 fatigué, il travaille|2 assidûment.",ok:"Bien que Marcus fût fatigué, il travaillait assidûment. (ou, en suivant le conseil : Même si Marcus était fatigué, il travaillait assidûment.)",
+ e:{1:["fr","En français, <i>bien que</i> est suivi du <b>subjonctif</b> (d’où l’accent circonflexe sur <i>fût</i> ; sinon ce serait un passé simple), même si <i>quamquam</i> est suivi de l’indicatif en latin. <b>Suivez pour le moment mon conseil</b> en remplaçant « bien que » par « <b>même si</b> » : même si Marcus <i>était</i> fatigué…"],2:["temps","<i>laborabat</i> : imparfait (-<i>ba-</i>), pas présent."]}}
+];
+let total=0,found=0;
+const list=document.getElementById("rlist"),score=document.getElementById("rscore");
+document.getElementById("rleg").innerHTML=Object.values(T).map(t=>"<li>"+t+"</li>").join("");
+D.forEach((d,i)=>{
+  const ids=Object.keys(d.e);total+=ids.length;
+  const toks=d.m.split(" ").map(t=>{const [w,id]=t.split("|");return{w:w.replace(/_/g," "),id:id||""}});
+  const c=document.createElement("div");c.className="rq";
+  c.innerHTML=`<div class="rnum">Phrase ${i+1}</div><div class="rla">${d.la}</div><div class="rvoc">${d.voc.map(v=>"<div>"+v+"</div>").join("")}</div>
+  <div class="rlbl">Copie de Marcus — touche ce qui est faux</div>
+  <div class="rcopy">${toks.map(t=>`<span class="rw" data-id="${t.id}">${t.w}</span>`).join(" ")}</div>
+  <div class="rnb">${ids.length} erreur${ids.length>1?"s":""} à trouver</div>
+  <div class="rchk">${Object.entries(T).map(([k,v])=>`<label data-t="${k}"><input type="checkbox" value="${k}">${v}</label>`).join("")}</div>
+  <div class="row"><button class="act">Voir la correction</button></div>
+  <div class="rres"></div>`;
+  list.appendChild(c);
+  c.querySelectorAll(".rw").forEach(w=>w.onclick=()=>{if(!c.classList.contains("rdone"))w.classList.toggle("sel")});
+  c.querySelector("button").onclick=e=>{
+    if(c.classList.contains("rdone"))return;
+    c.classList.add("rdone");e.target.parentNode.remove();
+    const ws=[...c.querySelectorAll(".rw")];let f=0;
+    ids.forEach(id=>{
+      const grp=ws.filter(w=>w.dataset.id===id),hit=grp.some(w=>w.classList.contains("sel"));
+      if(hit)f++;
+      grp.forEach(w=>{w.classList.remove("sel");w.classList.add(hit?"hit":"miss")});
+    });
+    ws.filter(w=>!w.dataset.id&&w.classList.contains("sel")).forEach(w=>{w.classList.remove("sel");w.classList.add("fp")});
+    found+=f;
+    const want=new Set(ids.map(id=>d.e[id][0]));
+    c.querySelectorAll(".rchk label").forEach(l=>{
+      const on=l.querySelector("input").checked,need=want.has(l.dataset.t);
+      l.querySelector("input").disabled=true;
+      if(need)l.classList.add(on?"g":"b");else if(on)l.classList.add("b");
+    });
+    c.querySelector(".rres").innerHTML=`<p class="rn"><b>Bilan :</b> ${f} / ${ids.length} erreur${ids.length>1?"s":""} repérée${f>1?"s":""}. Vert = trouvée, orange = oubliée, barré = mot qui n’était pas faux. Types : vert = bien coché, orange = à revoir.</p>
+    <div class="rok"><b>Traduction correcte :</b> ${d.ok}</div>`+
+    `<div class="rbox">`+ids.map(id=>`<p class="rerr"><b>Erreur ${id} — ${T[d.e[id][0]]}.</b> ${d.e[id][1]}</p>`).join("")+
+    (d.bravo?`<p class="rbv">${d.bravo}</p>`:"")+`</div>`;
+    score.textContent=`Erreurs trouvées : ${found} / ${total}`;
+  };
+});
+score.textContent=`Erreurs trouvées : 0 / ${total}`;
+})();
+</script>
+</body>
+</html>
